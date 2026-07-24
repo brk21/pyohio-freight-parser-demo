@@ -32,9 +32,21 @@ const els = {
 
   placeholder: document.getElementById("placeholder"),
   loading: document.getElementById("loading"),
+  loadingText: document.getElementById("loading-text"),
   output: document.getElementById("output"),
   outputCode: document.getElementById("output-code"),
 };
+
+// The device the server runs inference on ("cuda"/"cpu"), learned from GET /models
+// so the spinner can say "Parsing on GPU/CPU" before the first parse.
+let servedDevice = null;
+
+/** Short UI label for an API device string. */
+function deviceLabel(device) {
+  if (device === "cuda") return "GPU";
+  if (device === "cpu") return "CPU";
+  return "";
+}
 
 // ── Small helpers ─────────────────────────────────────────────────────────
 
@@ -101,6 +113,7 @@ async function loadModels() {
     const data = await res.json();
     const models = (data && data.models) || [];
     const defaultName = data && data.default;
+    servedDevice = (data && data.device) || null;
 
     els.model.innerHTML = "";
     if (models.length === 0) {
@@ -159,6 +172,10 @@ function setLoading(isLoading) {
   els.parseBtn.classList.toggle("is-loading", isLoading);
   els.model.disabled = isLoading;
   if (isLoading) {
+    const lbl = deviceLabel(servedDevice);
+    els.loadingText.textContent = lbl
+      ? "Parsing on " + lbl + "… this can take a few seconds"
+      : "Parsing… this can take a few seconds";
     setHidden(els.placeholder, true);
     setHidden(els.output, true);
     setHidden(els.loading, false);
@@ -171,9 +188,10 @@ function setLoading(isLoading) {
 function renderResult(data) {
   const items = Array.isArray(data.items) ? data.items : [];
 
-  // Run info: which model actually ran + how long + item count.
+  // Run info: which model actually ran, on what device, how long + item count.
+  const dev = deviceLabel(data.device);
   els.runInfo.textContent =
-    "ran " + data.model + " · " + fmtDuration(data.duration) +
+    "ran " + data.model + (dev ? " on " + dev : "") + " · " + fmtDuration(data.duration) +
     " · " + items.length + (items.length === 1 ? " item" : " items");
   setHidden(els.runInfo, false);
 

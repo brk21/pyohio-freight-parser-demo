@@ -65,6 +65,29 @@ class ParseResult:
     fell_back: bool       # True if the requested model had no adapter and we swapped
     reference_guarded: bool  # True if the guard nulled a hallucinated reference
     duration: float       # wall-clock seconds for the decode
+    device: str = "cpu"   # where inference ran: "cuda" or "cpu"
+
+
+def _device_str(model) -> str:
+    """Normalized inference device for a loaded model: ``"cuda"`` or ``"cpu"``."""
+    try:
+        dev = str(next(model.parameters()).device)
+    except StopIteration:
+        return "cpu"
+    return "cuda" if dev.startswith("cuda") else "cpu"
+
+
+def inference_device() -> str:
+    """The device serving runs on: ``"cuda"`` or ``"cpu"``.
+
+    Reads it from an already-loaded model when one is cached (accurate, and no
+    torch import needed), otherwise derives it from the ``FREIGHT_GPU`` gate. Cheap
+    enough for the ``GET /models`` path, which the playground calls on load to label
+    the "Parsing on GPU/CPU" spinner before the first parse.
+    """
+    if _CACHE:
+        return _device_str(next(iter(_CACHE.values())).model)
+    return "cuda" if os.environ.get("FREIGHT_GPU") == "1" else "cpu"
 
 
 def resolve_model(requested: str | None) -> tuple[str, bool]:
@@ -135,6 +158,7 @@ def parse(text: str, guidance: str | None = None, model: str | None = None) -> P
         fell_back=fell_back,
         reference_guarded=reference_guarded,
         duration=duration,
+        device=_device_str(loaded.model),
     )
 
 
