@@ -36,6 +36,8 @@ def test_models_lists_older_newer_and_default():
     assert data["default"] == "newer"
     # every model advertises whether it has a trained adapter
     assert all("has_adapter" in m for m in data["models"])
+    # the server reports its inference device (labels the "Parsing on GPU/CPU" spinner)
+    assert data["device"] in {"cuda", "cpu"}
 
 
 def test_parse_shape_monkeypatched(monkeypatch):
@@ -46,6 +48,7 @@ def test_parse_shape_monkeypatched(monkeypatch):
             confirmation=ParsedConfirmation(root=[line]),
             model="newer", requested_model=model or "newer",
             fell_back=False, reference_guarded=True, duration=0.42,
+            device="cuda",
         )
 
     monkeypatch.setattr(app_module, "parse", fake_parse)
@@ -56,6 +59,7 @@ def test_parse_shape_monkeypatched(monkeypatch):
     assert body["items"][0]["quantity"] == 2
     assert body["model"] == "newer"
     assert body["reference_guarded"] is True
+    assert body["device"] == "cuda"  # /parse reports the device it ran on
 
 
 @requires_model

@@ -20,7 +20,7 @@ from pydantic import BaseModel
 
 from freight_schema import dump_lines
 from finetune.registry import DEFAULT_MODEL
-from serving.inference import available_models, parse
+from serving.inference import available_models, inference_device, parse
 
 _STATIC = Path(__file__).with_name("static")
 
@@ -56,8 +56,17 @@ def ready() -> dict:
 
 @app.get("/models")
 def models() -> dict:
-    """List registry models, flagging which have a trained adapter + the default."""
-    return {"models": available_models(), "default": DEFAULT_MODEL}
+    """List registry models, flagging which have a trained adapter + the default.
+
+    ``device`` ("cuda"/"cpu") lets the playground label the spinner ("Parsing on
+    GPU/CPU") before the first parse; each ``/parse`` response also reports the
+    device it actually ran on.
+    """
+    return {
+        "models": available_models(),
+        "default": DEFAULT_MODEL,
+        "device": inference_device(),
+    }
 
 
 @app.post("/parse")
@@ -80,6 +89,7 @@ def parse_endpoint(req: ParseRequest) -> JSONResponse:
             "fell_back": result.fell_back,
             "reference_guarded": result.reference_guarded,
             "duration": round(result.duration, 3),
+            "device": result.device,
         }
     )
 
