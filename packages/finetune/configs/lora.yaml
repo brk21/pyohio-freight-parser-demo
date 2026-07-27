@@ -8,9 +8,9 @@
 #   structured JSON. This is the grown-up sibling of the laptop demo.
 #
 # HOW IT RELATES TO `make demo`
-#   `make demo` fine-tunes *tiny* (0.5B / 360M) models on CPU with
-#   transformers + peft + trl (see finetune/models.toml). That path is what
-#   runs in the talk, in minutes, on a laptop.
+#   `make demo` fine-tunes *tiny* (0.5B) models on CPU with
+#   transformers + peft + trl (see finetune/models.toml): the older and newer
+#   0.5B slots. That path is what runs in the talk, in minutes, on a laptop.
 #
 #   THIS file is NOT part of `make demo`. Axolotl is a heavyweight GPU trainer
 #   (flash-attention, bitsandbytes 8-bit optimizer, sample packing) and is

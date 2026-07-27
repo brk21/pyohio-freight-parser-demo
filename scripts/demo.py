@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Run the whole freight-parser pipeline end to end — the `make demo` entrypoint.
 
-Five stages, one closed loop, on a CPU laptop in a few minutes:
+Six stages, one closed loop, on a CPU laptop in a few minutes:
 
   1. QA portal   — migrate + seed + auto-review (simulating completed QA), then
                    export the trusted labels.

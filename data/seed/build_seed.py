@@ -30,9 +30,10 @@ Field conventions honored by every example (see freight_schema.models):
     all -> all three null. We never fabricate a part the text does not give.
     Two-digit years are expanded to 20xx ("24" -> 2024) -- a small, teachable
     normalization the model can learn.
-  * All date fields live under ``pickup_*`` (the schema's only date slot), so we
-    only attach a date to the leg that is actually picked up. Delivery legs carry
-    no date here.
+  * All date fields live under ``pickup_*`` (the schema's only date slot). A date
+    the text states is recorded there for whichever leg it belongs to, including a
+    delivery leg (see example 035), since the schema has no separate delivery-date
+    field.
   * Abbreviations normalize on the ``leg`` field: PU/pu/pickup -> "pickup";
     DLV/dlv/del/deliver/delivery -> "delivery". The raw text deliberately uses a
     mix so the model sees every variant.
