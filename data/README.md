@@ -80,8 +80,9 @@ get wrong:
 - **Partial dates — keep only what's stated, never fabricate.**
   `"Apr 5th"` → `pickup_month=4, pickup_day=5` (year stays `null`); `"MAR"` →
   `pickup_month=3` only; `"3/14/24"` → full `3 / 14 / 2024` (two-digit years
-  expand to `20xx`); no date → all three `null`. Dates live only on the leg that
-  is picked up (the schema's single `pickup_*` date slot).
+  expand to `20xx`); no date → all three `null`. The schema has a single date slot
+  (`pickup_*`), so a stated date is recorded there for whichever leg it belongs to,
+  including a delivery leg.
 - **Abbreviations normalize on `leg`.** `PU` / `pu` / `pickup` → `"pickup"`;
   `DLV` / `dlv` / `del` / `deliver` / `delivery` → `"delivery"`. The raw text
   uses a mix.
